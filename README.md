@@ -1,6 +1,3 @@
-# calculadora_de_negocio
-calculadora de negocio feito em streamlit
-
 # Calculadora de Viabilidade
 
 Esta é uma aplicação web desenvolvida em Python utilizando o framework **Streamlit**. 
