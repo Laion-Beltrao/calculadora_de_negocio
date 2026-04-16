@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Viabilidade EV</title>
+    <style>
+        :root {
+            --primary: #2ecc71;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            color: var(--dark);
+        }
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1 { text-align: center; color: var(--dark); border-bottom: 2px solid var(--primary); padding-bottom: 10px; }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 20px;
+        }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; font-size: 0.9em; margin-bottom: 5px; }
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .results {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: var(--light);
+            border-radius: 8px;
+        }
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        .highlight { color: var(--primary); font-weight: bold; }
+        .footer-note { font-size: 0.8em; color: #7f8c8d; margin-top: 20px; text-align: center; }
+        
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>⚡ Viabilidade Econômica EV</h1>
+    
+    <div class="grid">
+        <div class="card">
+            <h3>Parâmetros de Operação</h3>
+            
+            <div class="input-group">
+                <label>Potência do carregador (kW)</label>
+                <input type="number" id="potencia" value="80" oninput="calcular()">
+            </div>
+            
+            <div class="input-group">
+                <label>Tempo de operação (h)</label>
+                <input type="number" id="tempo" value="24" oninput="calcular()">
+            </div>
+            
+            <div class="input-group">
+                <label>Taxa de ocupação (%)</label>
+                <input type="number" id="ocupacao" value="15" oninput="calcular()">
+            </div>
+
+            <div class="input-group">
+                <label>Preço de Venda (R$/kWh)</label>
+                <input type="number" id="precoVenda" value="2.30" step="0.10" oninput="calcular()">
+            </div>
+
+            <div class="input-group">
+                <label>Custo Energia Cativo (R$/kWh)</label>
+                <input type="number" id="precoCusto" value="0.95" step="0.05" oninput="calcular()">
+            </div>
+
+            <h3>Investimento (CAPEX)</h3>
+            <div class="input-group">
+                <label>Equipamento + Instalação (R$)</label>
+                <input type="number" id="investimento" value="120000" oninput="calcular()">
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Resultados Mensais</h3>
+            <div class="results">
+                <div class="metric">
+                    <span>Energia Total:</span>
+                    <span id="resEnergia" class="highlight">0 kWh</span>
+                </div>
+                <div class="metric">
+                    <span>Receita Bruta:</span>
+                    <span id="resReceita" class="highlight">R$ 0,00</span>
+                </div>
+                <div class="metric">
+                    <span>Resultado Operacional:</span>
+                    <span id="resResultado" class="highlight">R$ 0,00</span>
+                </div>
+                <hr>
+                <div class="metric" style="font-size: 1.3em;">
+                    <span>Payback:</span>
+                    <span id="resPayback" style="color: #e67e22; font-weight: bold;">0 meses</span>
+                </div>
+                <div class="metric">
+                    <span>Lucratividade:</span>
+                    <span id="resLucratividade">0%</span>
+                </div>
+            </div>
+            
+            <div class="footer-note">
+                * Considerado impostos de 12% e taxa de software de 7% + R$30 fixo.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calcular() {
+        // Obter valores
+        const potencia = parseFloat(document.getElementById('potencia').value) || 0;
+        const tempo = parseFloat(document.getElementById('tempo').value) || 0;
+        const ocupacao = (parseFloat(document.getElementById('ocupacao').value) || 0) / 100;
+        const precoVenda = parseFloat(document.getElementById('precoVenda').value) || 0;
+        const precoCusto = parseFloat(document.getElementById('precoCusto').value) || 0;
+        const totalInvest = parseFloat(document.getElementById('investimento').value) || 0;
+
+        // Cálculos de Energia
+        const energiaDia = potencia * tempo * ocupacao;
+        const energiaMes = energiaDia * 30;
+
+        // Financeiro
+        const receitaBruta = energiaMes * precoVenda;
+        const csp = energiaMes * precoCusto;
+        
+        // Software e Impostos (Baseado no seu modelo)
+        const custoSoftware = (receitaBruta * 0.07) + 30;
+        const impostos = receitaBruta * 0.12;
+        
+        const resultadoOp = receitaBruta - csp - custoSoftware - impostos;
+        const lucratividade = receitaBruta > 0 ? (resultadoOp / receitaBruta) * 100 : 0;
+        const payback = resultadoOp > 0 ? totalInvest / resultadoOp : 0;
+
+        // Atualizar Tela
+        document.getElementById('resEnergia').innerText = energiaMes.toLocaleString('pt-BR') + " kWh";
+        document.getElementById('resReceita').innerText = "R$ " + receitaBruta.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById('resResultado').innerText = "R$ " + resultadoOp.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        document.getElementById('resLucratividade').innerText = lucratividade.toFixed(2) + "%";
+        document.getElementById('resPayback').innerText = payback > 0 ? payback.toFixed(1) + " meses" : "---";
+    }
+
+    // Inicializar cálculo ao carregar
+    window.onload = calcular;
+</script>
+
+</body>
+</html>
